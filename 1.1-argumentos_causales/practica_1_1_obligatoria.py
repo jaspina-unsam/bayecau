@@ -30,7 +30,9 @@ def p_r(r: int) -> float:
     Prior sobre la ubicación del regalo.
     r ∈ {0, 1, 2}
     """
-    pass
+    if r not in [0, 1, 2]:
+        raise ValueError("No pertenece al rango.")
+    return 1 / 3
 
 
 def p_c(c: int) -> float:
@@ -39,7 +41,9 @@ def p_c(c: int) -> float:
     Prior sobre la caja elegida por el participante
     c ∈ {0, 1, 2}
     """
-    pass
+    if c not in [0, 1, 2]:
+        raise ValueError("No pertenece al rango.")
+    return 1 / 3
 
 
 # ------------------------------------------------------------
@@ -55,7 +59,9 @@ def p_s_rM0(s: int, r: int) -> float:
     s ∈ {0, 1, 2}
     r ∈ {0, 1, 2}
     """
-    pass
+    if s not in [0, 1, 2] or r not in [0, 1, 2]:
+        raise ValueError("No pertenece al rango.")
+    return 1 / 2 if s != r else 0
 
 
 def p_s_rcM1(s: int, r: int, c: int):
@@ -68,7 +74,14 @@ def p_s_rcM1(s: int, r: int, c: int):
     r ∈ {0, 1, 2}
     c ∈ {0, 1, 2}
     """
-    pass
+    if s not in [0, 1, 2] or r not in [0, 1, 2] or c not in [0, 1, 2]:
+        raise ValueError("No pertenece al rango.")
+    if r == c and s != c:
+        return 1 / 2
+    elif s != r and s != c:
+        return 1
+    else:
+        return 0
 
 
 # ------------------------------------------------------------
@@ -106,7 +119,6 @@ def simular(T=16) -> List[Tuple[int, int, int]]:
 # ------------------------------------------------------------
 # 6. Probabilidad de los datos dado un modelo
 # ------------------------------------------------------------
-
 
 
 def pDatos_M(datos: List[Tuple[int, int, int]], m: int) -> float:
@@ -162,7 +174,6 @@ def evolucion_posterior(m: int, datos: List[Tuple[int, int, int]]) -> List[float
     pass
 
 
-
 # ------------------------------------------------------------
 # 9. Cálculo del bayes factor
 # (diferencia en órdenes de magnitud en escala logarítmica)
@@ -190,6 +201,7 @@ def log_bayes_factor(datos: List[Tuple[int, int, int]], m_i: int, m_j: int) -> f
 # 10. Predicción típica que realizan los modelos sobre los datos
 # ------------------------------------------------------------
 
+
 def prediccion_tipica(datos: List[Tuple[int, int, int]], m: int) -> float:
     """
     log(Media Geométrica)
@@ -197,7 +209,6 @@ def prediccion_tipica(datos: List[Tuple[int, int, int]], m: int) -> float:
     m ∈ {0, 1}
     """
     pass
-
 
 
 # ------------------------------------------------------------
