@@ -98,7 +98,14 @@ def p_rcs_M(r: int, c: int, s: int, m: int) -> float:
     c ∈ {0, 1, 2}
     m ∈ {0, 1}
     """
-    pass
+    if s not in [0, 1, 2] or r not in [0, 1, 2] or c not in [0, 1, 2]:
+        raise ValueError("No pertenece al rango.")
+    if m not in [0, 1]:
+        raise ValueError("No es un modelo explicitado.")
+    if m == 0:
+        return p_r(r) * p_c(c) * p_s_rM0(s, r)
+    elif m == 1:
+        return p_r(r) * p_c(c) * p_s_rcM1(s, r, c)
 
 
 # ------------------------------------------------------------
@@ -113,7 +120,16 @@ def simular(T=16) -> List[Tuple[int, int, int]]:
     Función para simular datos según el modelo Monty Hall verdadero.
     T: número de datos a generar.
     """
-    pass
+    if T <= 0:
+        raise ValueError("La cantidad de experimentos debe ser un número natural mayor a cero.")
+    episodios = []
+    for _ in np.arange(T):
+        c = np.random.choice(3)
+        r = np.random.choice(3)
+        s = np.random.choice(3, p=[p_s_rcM1(0, r, c), p_s_rcM1(1, r, c), p_s_rcM1(2, r, c)])
+        ep = (c, s, r)
+        episodios.append(ep)
+    return episodios
 
 
 # ------------------------------------------------------------
@@ -218,6 +234,7 @@ def prediccion_tipica(datos: List[Tuple[int, int, int]], m: int) -> float:
 if __name__ == "__main__":
     # Simulación
     datos = simular(T=16)
+    # print(datos)
 
     # Print de funciones
     print("log_bayes_factor (M1 contra M0):", log_bayes_factor(datos, 1, 0))
