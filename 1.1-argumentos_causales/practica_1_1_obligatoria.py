@@ -143,7 +143,9 @@ def pDatos_M(datos: List[Tuple[int, int, int]], m: int) -> float:
     Probabilidad de ver los datos dados el modelo considerado.
     m ∈ {0, 1}
     """
-    pass
+    if m not in [0, 1]:
+        raise ValueError("No es un modelo explicitado.")
+    return np.prod([p_rcs_M(r, c, s, m) for c, s, r in datos])
 
 
 # ------------------------------------------------------------
@@ -157,7 +159,9 @@ def pM(m: int) -> float:
     Prior sobre los modelos.
     m ∈ {0, 1}
     """
-    pass
+    if m not in [0, 1]:
+        raise ValueError("No es un modelo explicitado.")
+    return 1/2
 
 
 def pDatos(datos: List[Tuple[int, int, int]]) -> float:
@@ -166,7 +170,7 @@ def pDatos(datos: List[Tuple[int, int, int]]) -> float:
     Probabilidad total de ver los datos usando la contribución
     de todos los modelos.
     """
-    pass
+    return np.sum([pDatos_M(datos, m) * pM(m) for m in np.arange(2)])
 
 
 # ------------------------------------------------------------
@@ -180,6 +184,8 @@ def pM_Datos(m: int, datos: List[Tuple[int, int, int]]) -> float:
     Actualización de la creencia sobre el modelo M dado los datos
     (distribución a posteriori).
     """
+    if m not in [0, 1]:
+        raise ValueError("No es un modelo explicitado.")
     pass
 
 
