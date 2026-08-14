@@ -30,7 +30,7 @@ def p_r(r: int) -> float:
     Prior sobre la ubicación del regalo.
     r ∈ {0, 1, 2}
     """
-    if r not in [0, 1, 2]:
+    if r not in H:
         raise ValueError("No pertenece al rango.")
     return 1 / 3
 
@@ -41,7 +41,7 @@ def p_c(c: int) -> float:
     Prior sobre la caja elegida por el participante
     c ∈ {0, 1, 2}
     """
-    if c not in [0, 1, 2]:
+    if c not in H:
         raise ValueError("No pertenece al rango.")
     return 1 / 3
 
@@ -59,7 +59,7 @@ def p_s_rM0(s: int, r: int) -> float:
     s ∈ {0, 1, 2}
     r ∈ {0, 1, 2}
     """
-    if s not in [0, 1, 2] or r not in [0, 1, 2]:
+    if s not in H or r not in H:
         raise ValueError("No pertenece al rango.")
     return 1 / 2 if s != r else 0
 
@@ -74,7 +74,7 @@ def p_s_rcM1(s: int, r: int, c: int):
     r ∈ {0, 1, 2}
     c ∈ {0, 1, 2}
     """
-    if s not in [0, 1, 2] or r not in [0, 1, 2] or c not in [0, 1, 2]:
+    if s not in H or r not in H or c not in H:
         raise ValueError("No pertenece al rango.")
     if r == c and s != c:
         return 1 / 2
@@ -98,7 +98,7 @@ def p_rcs_M(r: int, c: int, s: int, m: int) -> float:
     c ∈ {0, 1, 2}
     m ∈ {0, 1}
     """
-    if s not in [0, 1, 2] or r not in [0, 1, 2] or c not in [0, 1, 2]:
+    if s not in H or r not in H or c not in H:
         raise ValueError("No pertenece al rango.")
     if m not in [0, 1]:
         raise ValueError("No es un modelo explicitado.")
