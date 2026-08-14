@@ -186,14 +186,17 @@ def pM_Datos(m: int, datos: List[Tuple[int, int, int]]) -> float:
     """
     if m not in [0, 1]:
         raise ValueError("No es un modelo explicitado.")
-    pass
+    return pDatos_M(datos, m) * pM(m) / pDatos(datos)
 
 
 def evolucion_posterior(m: int, datos: List[Tuple[int, int, int]]) -> List[float]:
     """
     Evolución del posterior de los modelos según se observa información.
     """
-    pass
+    posterior = []
+    for t in np.arange(len(datos)):
+        posterior.append(pM_Datos(m, datos[0:t]))
+    return posterior
 
 
 # ------------------------------------------------------------
@@ -207,7 +210,7 @@ def log_pDatos_M(datos: List[Tuple[int, int, int]], m: int) -> float:
     log(P(Datos | M))
     Logaritmo de la probabilidad de ver los datos dados el modelo considerado.
     """
-    pass
+    return np.log10(pDatos_M(datos, m))
 
 
 def log_bayes_factor(datos: List[Tuple[int, int, int]], m_i: int, m_j: int) -> float:
@@ -216,7 +219,7 @@ def log_bayes_factor(datos: List[Tuple[int, int, int]], m_i: int, m_j: int) -> f
     Bayes factor en escala logarítmica para comparar dos modelos.
     m_i, m_j ∈ {0, 1}
     """
-    pass
+    return log_pDatos_M(datos, m_i) - log_pDatos_M(datos, m_j)
 
 
 # ------------------------------------------------------------
@@ -230,7 +233,7 @@ def prediccion_tipica(datos: List[Tuple[int, int, int]], m: int) -> float:
     Logaritmo de la media geométrica de los datos dados el modelo considerado.
     m ∈ {0, 1}
     """
-    pass
+    return -log_pDatos_M(datos, m)/(len(datos)*3)
 
 
 # ------------------------------------------------------------
