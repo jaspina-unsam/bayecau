@@ -504,7 +504,7 @@ Personalmente no me parece un buen negocio. Dependeríamos mucho de la "buena su
 respuestas["Teoría de Utilidad Esperada"] = [
 0.1, # 0. Siempre
 0.8, # 1. A veces
-0,.1 # 2. Nunca
+0.1, # 2. Nunca
 """
 Justifique
 Apoyado en Gemini:
