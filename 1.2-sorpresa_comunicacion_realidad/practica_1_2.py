@@ -133,7 +133,7 @@ def p_p(p: float) -> float:
     Prior sobre la memoria del presentador.
     p ∈ [0, 1]
     """
-    pass
+    return 1/len(P_GRID)
 
 
 def p_a_p(a: int, p: float) -> float:
@@ -144,7 +144,7 @@ def p_a_p(a: int, p: float) -> float:
     a ∈ {0, 1}
     p ∈ [0, 1]
     """
-    pass
+    return p if a == 1 else 1-p
 
 
 # ------------------------------------------------------------
@@ -161,7 +161,7 @@ def p_csr_p(r: int, c: int, s: int, p: float) -> float:
     c ∈ {0, 1, 2}
     p ∈ [0, 1]
     """
-    pass
+    return p * p_rcs_M(r, c, s, 1) + (1-p) * p_rcs_M(r, c, s, 0)
 
 
 # ------------------------------------------------------------
@@ -176,7 +176,9 @@ def p_p_datos(p: float, datos: List[Tuple[int, int, int]]) -> float:
     Datos: Lista de tuplas (c, s, r)
     p ∈ [0, 1]
     """
-    pass
+    num = p_p(p) * np.prod([p_csr_p(r, c, s, p) for c, s, r in datos])
+    denom = np.sum([p_p(p_grid) * np.prod([p_csr_p(r, c, s, p_grid) for c, s, r in datos]) for p_grid in P_GRID])
+    return num/denom
 
 
 # ------------------------------------------------------------
@@ -220,7 +222,9 @@ def p_episodio_datos_MA(
     c ∈ {0, 1, 2}
     Datos: Lista de tuplas (c, s, r)
     """
-    pass
+    return np.sum(
+        [p_csr_p(r, c, s, p_grid) * p_p_datos(p_grid, datos) for p_grid in P_GRID]
+    )
 
 
 # ------------------------------------------------------------
@@ -251,7 +255,18 @@ def p_datos_MA(datos: List[Tuple[int, int, int]]) -> float:
     actualizando episodio a episodio: multiplicamos por la verosimilitud
     del nuevo episodio y renormalizamos.
     """
-    pass
+    prior = np.array([p_p(p) for p in P_GRID])
+    posterior = 1
+
+    for c, s, r in datos:
+        L = np.array([p_csr_p(r, c, s, p) for p in P_GRID])
+        pred = np.sum(prior * L)
+        posterior *= pred
+
+        prior = (prior * L) / pred
+
+    return posterior
+
 
 
 def log_p_datos_MA(datos: List[Tuple[int, int, int]]) -> float:
@@ -273,7 +288,17 @@ def log_p_datos_MA(datos: List[Tuple[int, int, int]]) -> float:
 
         P(p | datos_0:t) ∝ P(episodio_t | p) × P(p | datos_0:t-1)
     """
-    pass
+    prior = np.array([p_p(p) for p in P_GRID])
+    log_posterior = 0
+
+    for c, s, r in datos:
+        L = np.array([p_csr_p(r, c, s, p) for p in P_GRID])
+        pred = np.sum(prior * L)
+        log_posterior += np.log10(pred)
+
+        prior = (prior * L) / pred
+
+    return log_posterior
 
 
 # ------------------------------------------------------------
@@ -290,7 +315,7 @@ def log_bayes_factor(log_pdatos_mi: float, log_pdatos_mj: float) -> float:
     Recibe los logaritmos de las verosimilitudes ya calculados.
     El resultado se interpreta como órdenes de magnitud a favor de Mi.
     """
-    pass
+    return log_pdatos_mi - log_pdatos_mj
 
 
 # ------------------------------------------------------------
@@ -305,7 +330,7 @@ def log_media_geometrica(datos: List[Tuple[int, int, int]], m: int) -> float:
     dado el modelo considerado.
     m ∈ {0, 1}
     """
-    pass
+    return 1/(len(datos)*3) * log_pDatos_M(datos, m)
 
 
 def log_media_geometrica_MA(datos: List[Tuple[int, int, int]]) -> float:
@@ -314,7 +339,7 @@ def log_media_geometrica_MA(datos: List[Tuple[int, int, int]]) -> float:
     Logaritmo de la predicción típica (media geométrica) de los datos
     dado el modelo alternativo.
     """
-    pass
+    return 1/(len(datos)*3) * log_p_datos_MA(datos)
 
 
 # ------------------------------------------------------------
@@ -329,7 +354,7 @@ def pM_con_alternativo(m: Literal[0, 1, "MA"]) -> float:
     Prior uniforme sobre los 3 modelos (Base, Monty Hall, Alternativo).
     m ∈ {0, 1, 'MA'}
     """
-    pass
+    return 1/3
 
 
 def p_datos_con_alternativo(datos: List[Tuple[int, int, int]]) -> float:
@@ -338,7 +363,11 @@ def p_datos_con_alternativo(datos: List[Tuple[int, int, int]]) -> float:
     Probabilidad total de ver los datos usando la contribución
     de los 3 modelos (Base, Monty Hall y Alternativo).
     """
-    pass
+    return np.sum([
+        pDatos_M(datos, 0) * pM_con_alternativo(0),
+        pDatos_M(datos, 1) * pM_con_alternativo(1),
+        p_datos_MA(datos) * pM_con_alternativo("MA")
+    ])
 
 
 def pM_datos_con_alternativo(
@@ -350,7 +379,12 @@ def pM_datos_con_alternativo(
     (distribución a posteriori) considerando los 3 modelos.
     m ∈ {0, 1, 'MA'}
     """
-    pass
+    num = 1
+    if m == "MA":
+        num = p_datos_MA(datos) * pM_con_alternativo(m)
+    else:
+        num = pDatos_M(datos, m) * pM_con_alternativo(m)
+    return num / p_datos_con_alternativo(datos)
 
 
 def evolucion_posterior_con_alternativo(
@@ -361,7 +395,14 @@ def evolucion_posterior_con_alternativo(
     considerando los 3 modelos (Base, Monty Hall y Alternativo).
     m ∈ {0, 1, 'MA'}
     """
-    pass
+    resultados = list()
+
+    for t in range(len(datos)):
+        usables = datos[0:t+1]
+        valor = pM_datos_con_alternativo(m, usables)
+        resultados.append(valor)
+
+    return resultados
 
 
 # ------------------------------------------------------------
@@ -433,4 +474,5 @@ if __name__ == "__main__":
     plt.title("Evolución del posterior de los modelos")
     plt.legend()
     plt.tight_layout()
-    plt.show()
+    # plt.show()
+    plt.savefig("posterior_evolucion.png")
