@@ -47,7 +47,8 @@ def realidad_causal_subyacente(X: np.ndarray, beta: float = BETA) -> np.ndarray:
     Returns:
         Array con valores de salida ruidosos, mismo shape que X
     """
-    pass
+    ruido = np.random.normal(0, np.sqrt(1/beta), size=X.shape)
+    return np.sin(2*np.pi*X) + ruido
 
 
 def generar_datos() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -60,7 +61,13 @@ def generar_datos() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         X_grilla: Puntos para graficar la función suave, shape (100, 1)
         Y_grilla: Función verdadera en grilla sin ruido, shape (100, 1)
     """
-    pass
+    X = np.random.rand(N, 1) - 0.5
+    Y = realidad_causal_subyacente(X, BETA)
+
+    X_grilla = np.linspace(-0.5, 0.5, 100).reshape(-1, 1)
+    Y_grilla = np.sin(2*np.pi*X_grilla)
+
+    return X, Y, X_grilla, Y_grilla
 
 
 # =============================================================================
@@ -86,7 +93,9 @@ def phi(X: np.ndarray, grado: int) -> pd.DataFrame:
         DataFrame con (grado+1) columnas: [X^0, X^1, ..., X^grado]
         Tiene shape (N, grado+1)
     """
-    pass
+    return pd.DataFrame({
+        f'X{d}':X[:,0]**d for d in range(grado+1)
+    })
 
 
 def ajustar_modelos_OLS(X: np.ndarray, Y: np.ndarray) -> List:
@@ -102,7 +111,7 @@ def ajustar_modelos_OLS(X: np.ndarray, Y: np.ndarray) -> List:
     Returns:
         Lista de D modelos OLS ajustados (uno por cada grado)
     """
-    pass
+    return [OLS(Y, phi(X, gr)).fit() for gr in range(D)]
 
 
 def extraer_verosimilitudes_OLS(modelos: List) -> np.ndarray:
@@ -119,7 +128,7 @@ def extraer_verosimilitudes_OLS(modelos: List) -> np.ndarray:
         Array de log-verosimilitudes, shape (D,)
         El atributo .llf es "log likelihood function"
     """
-    pass
+    return np.array([modelo.llf for modelo in modelos])
 
 
 # =============================================================================
@@ -702,7 +711,7 @@ if __name__ == "__main__":
 
     print("\n2. Visualizando función objetivo y datos...")
     plotear_datos(X, Y, X_grilla, Y_grilla)
-    plt.show()
+    plt.savefig("fig1.png")
 
     # =========================================================================
     # PASO 2: MÁXIMA VEROSIMILITUD (OLS)
@@ -714,14 +723,14 @@ if __name__ == "__main__":
     print("\n4. Analizando verosimilitudes...")
     log_likelihoods = extraer_verosimilitudes_OLS(modelos_OLS)
     plotear_verosimilitudes(log_likelihoods)
-    plt.show()
+    plt.savefig("fig2.png")
 
     print("\n5. Visualizando ajustes OLS...")
     plotear_ajustes_OLS(modelos_OLS, X, Y, X_grilla, Y_grilla)
-    plt.show()
+    plt.savefig("fig3.png")
 
     plotear_mejor_ajuste_OLS(modelos_OLS, X, Y, X_grilla, Y_grilla)
-    plt.show()
+    plt.savefig("fig4.png")
 
     # =========================================================================
     # PASO 3: PREDICCIÓN ONLINE (OLS)
