@@ -154,7 +154,8 @@ def prediccion_puntual(y: float, x: float, h: np.ndarray) -> float:
     Returns:
         Densidad de probabilidad en y (escalar positivo)
     """
-    pass
+    mu = np.sum([h[i] * x**i for i in range((len(h)))])
+    return norm.pdf(y, loc=mu, scale=np.sqrt(1/BETA))
 
 
 def evaluacion_online_OLS(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
@@ -173,7 +174,20 @@ def evaluacion_online_OLS(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         Array de log-evidencias acumuladas, shape (D,)
         Modelos con mejor predicción online tienen valores más altos
     """
-    pass
+    log_L = np.zeros(D)
+
+    for gr in range(D):
+        modelo = OLS(Y[0:1], phi(X[0:1], gr)).fit()
+        log_acum = 0
+
+        for i in range(N):
+            h = modelo.params.values
+            log_acum += np.log(prediccion_puntual(Y[i, 0], X[i, 0], h))
+            modelo = OLS(Y[0:i+1], phi(X[0:i+1], gr)).fit()
+
+        log_L[gr] = log_acum
+
+    return log_L
 
 
 # =============================================================================
@@ -202,7 +216,14 @@ def calcular_log_evidencias(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         Array de log-evidencias, shape (D,)
         Valores más altos indican mejor balance complejidad-ajuste
     """
-    pass
+    log_evidencias = np.zeros(D)
+
+    for gr in range(D):
+        _phi = phi(X, gr).values
+        le = ml.log_evidence(Y, _phi)
+        log_evidencias[gr] = le.item()
+
+    return log_evidencias
 
 
 def calcular_posterior_modelos(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
@@ -224,7 +245,13 @@ def calcular_posterior_modelos(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
         Array de probabilidades posteriores, shape (D,)
         Suma a 1. Indica credibilidad de cada modelo.
     """
-    pass
+    log_evidencias = calcular_log_evidencias(X, Y)
+    log_prior = np.log(1/D)
+    log_posterior_no_norm = log_evidencias + log_prior
+    log_posterior_shift = log_posterior_no_norm - np.max(log_posterior_no_norm)
+    posterior_exp = np.exp(log_posterior_shift)
+    posterior = posterior_exp / np.sum(posterior_exp)
+    return posterior
 
 
 # =============================================================================
@@ -738,7 +765,7 @@ if __name__ == "__main__":
     print("\n6. Evaluación de predicción online (OLS)...")
     log_evidencias_online = evaluacion_online_OLS(X, Y)
     plotear_evaluacion_online_OLS(log_evidencias_online)
-    plt.show()
+    plt.savefig("fig5.png")
 
     # =========================================================================
     # PASO 4: EVIDENCIA BAYESIANA Y SELECCIÓN DE MODELOS
@@ -746,7 +773,7 @@ if __name__ == "__main__":
     print("\n7. Calculando evidencia Bayesiana (Log-evidence)...")
     posterior = calcular_posterior_modelos(X, Y)
     plotear_posterior_modelos(posterior)
-    plt.show()
+    plt.savefig("fig6.png")
 
     print("\n   Posterior sobre modelos (Navaja de Occam Bayesiana):")
     for grado in range(D):
