@@ -280,7 +280,14 @@ def ajustar_modelos_MAP(
         - "covarianza": Matriz de covarianza (incertidumbre en coeficientes)
         - "grado": Grado polinomial
     """
-    pass
+    modelos_map = list()
+
+    for gr in range(D):
+        _phi = phi(X, gr).values
+        m_N, S_N = ml.posterior(Y, _phi, alpha=ALPHA*alpha_factor, beta=BETA)
+        modelos_map.append({"media": m_N, "covarianza": S_N, "grado": gr})
+
+    return modelos_map
 
 
 # =============================================================================
@@ -304,7 +311,12 @@ def construir_modelo_base(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
         PHI: Matriz de diseño, shape (N, 2) con columnas [1, altura_madre]
         Y: Vector de alturas observadas, shape (N, 1)
     """
-    pass
+    _phi = pd.DataFrame({
+        "1": np.ones(len(df)),
+        "altura_madre": df.altura_madre
+    }).values
+    Y = df.altura.values.reshape(-1, 1)
+    return _phi, Y
 
 
 def construir_modelo_biologico(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
@@ -324,7 +336,14 @@ def construir_modelo_biologico(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray
         PHI: Matriz de diseño, shape (N, 3) con columnas [1, altura_madre, I(sexo=F)]
         Y: Vector de alturas observadas, shape (N, 1)
     """
-    pass
+    _i_f = (df.sexo == "F").astype(int)
+    _phi = pd.DataFrame({
+        "1": np.ones(len(df)),
+        "altura_madre": df.altura_madre,
+        "I_F": _i_f
+    }).values
+    Y = df.altura.values.reshape(-1, 1)
+    return _phi, Y
 
 
 def construir_modelo_identitario(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
@@ -345,7 +364,12 @@ def construir_modelo_identitario(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarr
              [altura_madre, I_grupo_0, I_grupo_1, ..., I_grupo_{N//2 - 1}]
         Y: Vector de alturas observadas, shape (N, 1)
     """
-    pass
+    n_grupos = N//2
+    grupo = df.id % n_grupos
+    dummies_grupo = pd.get_dummies(grupo).astype(int)
+    _phi = pd.concat([df.altura_madre, dummies_grupo], axis=1).values
+    Y = df.altura.values.reshape(-1, 1)
+    return _phi, Y
 
 
 def comparar_modelos_altura(df: pd.DataFrame) -> dict:
@@ -367,7 +391,30 @@ def comparar_modelos_altura(df: pd.DataFrame) -> dict:
         - "mejor_modelo": str, nombre del modelo con mayor log-evidencia
         - "posterior_modelos": dict con probabilidades posteriores normalizadas
     """
-    pass
+    _phi_b, Y = construir_modelo_base(df)
+    _phi_bio, _ = construir_modelo_biologico(df)
+    _phi_id, _ = construir_modelo_identitario(df)
+
+    le_base = ml.log_evidence(Y, _phi_b).item()
+    le_bio = ml.log_evidence(Y, _phi_bio).item()
+    le_id = ml.log_evidence(Y, _phi_id).item()
+
+    log_evidencias = np.array([le_base, le_bio, le_id])
+    headers = ["base", "biologico", "identitario"]
+
+    shift = log_evidencias - np.max(log_evidencias)
+    posterior = np.exp(shift) / np.sum(np.exp(shift))
+
+    mejor = headers[np.argmax(log_evidencias)]
+
+    return {
+        "evidencia_base": le_base,
+        "evidencia_biologico": le_bio,
+        "evidencia_identitario": le_id,
+        "mejor_modelo": mejor,
+        "posterior_modelos": dict(zip(headers, posterior))
+    }
+    
 
 
 def calcular_media_geometrica(log_evidencia: float, n: int) -> float:
@@ -386,7 +433,7 @@ def calcular_media_geometrica(log_evidencia: float, n: int) -> float:
     Returns:
         Media geométrica de la evidencia por dato (escalar positivo)
     """
-    pass
+    return np.exp(log_evidencia / n)
 
 
 # =============================================================================
@@ -787,11 +834,11 @@ if __name__ == "__main__":
     print(f"   - Prior regularizador aplicado (alpha_factor = 100)")
 
     plotear_ajustes_MAP(modelos_MAP, X, Y, X_grilla, Y_grilla)
-    plt.show()
+    plt.savefig("fig7.png")
 
     print("\n9. Analizando distribución predictiva...")
     plotear_prediccion_en_punto(X, Y, x_nuevo=-0.23)
-    plt.show()
+    plt.savefig("fig8.png")
 
     # =========================================================================
     # PASO 6: EJERCICIO DE ALTURAS (EFECTO CAUSAL DEL SEXO BIOLÓGICO)
@@ -800,7 +847,7 @@ if __name__ == "__main__":
         "\n10. Ejercicio de alturas: efecto causal del sexo biológico sobre la altura"
     )
     try:
-        df_alturas = pd.read_csv("alturas.csv")
+        df_alturas = pd.read_csv("datos/alturas.csv")
         print(f"   - Datos de alturas cargados: {len(df_alturas)} filas")
     except Exception as e:
         print(f"   - Error al cargar alturas.csv: {e}")
