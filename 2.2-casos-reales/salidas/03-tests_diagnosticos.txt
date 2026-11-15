@@ -1,0 +1,26 @@
+[Hui-Walter] divergencias: 0   r_hat máximo: 1.001
+There were 3 divergences after tuning. Increase `target_accept` or reparameterize.
+[Dendukuri par 1-2] divergencias: 3   r_hat máximo: 1.016
+[Dendukuri par 1-3] divergencias: 0   r_hat máximo: 1.003
+[Harmony] divergencias: 0   r_hat máximo: 1.002
+
+Ec. 12 — P(x=1,y=1) verdadera = 0.720;  según Harmony = 0.840  (= Px Py + 2 Cxy)
+
+Sensibilidades (mediana [IC95]) — verdaderas [0.8  0.75 0.7 ]
+  Hui-Walter  0.988 [0.979,0.997]  0.917 [0.905,0.928]  0.701 [0.687,0.715]
+  Harmony     0.922 [0.905,0.938]  0.866 [0.848,0.883]  0.708 [0.691,0.727]
+  Dendukuri 1-2: s = 0.935 [0.686,0.994]  0.865 [0.654,0.914]   cov = 0.038 [-0.000,0.164]
+  Dendukuri 1-3: s = 0.780 [0.658,0.870]  0.671 [0.588,0.735]   cov = 0.014 [-0.033,0.064]
+  Harmony cov12, cov13, cov23: 0.021 [0.016,0.026]  -0.010 [-0.013,-0.007]  -0.013 [-0.016,-0.009]
+[Dendukuri todos los pares — random] divergencias: 0   r_hat máximo: 1.007
+   s: el IC 95 % contiene al verdadero en 90%
+   x: el IC 95 % contiene al verdadero en 80%
+   cs: el IC 95 % contiene al verdadero en 100%
+   cx: el IC 95 % contiene al verdadero en 98%
+[Dendukuri todos los pares — two groups] divergencias: 0   r_hat máximo: 1.008
+   s: el IC 95 % contiene al verdadero en 70%
+   x: el IC 95 % contiene al verdadero en 70%
+   cs: el IC 95 % contiene al verdadero en 76%
+   cx: el IC 95 % contiene al verdadero en 98%
+
+Figuras en /home/javier/Documentos/UNSAM/Licenciatura en Ciencia de Datos/Materias/2026 - Inferencia Bayesiana Causal/TP 2.2/figuras

@@ -1,0 +1,40 @@
+== Elección de lambda (log-evidencia leave-one-out, en nats) ==
+control:      lambda* = 0.1758   log-evidencia =    -41.34
+tratamiento:  lambda* = 0.0155   log-evidencia =    -65.38
+dos lambdas (suma):                    log-evidencia =   -106.72
+un lambda:    lambda* = 0.0269   log-evidencia =   -110.75
+lambda = 0.5 (el de la clase):         log-evidencia =   -178.51
+lambda -> 0 (meses independientes):    log-evidencia =   -448.66
+Dos lambdas vs uno: 4.03 nats = 56 veces más probable
+
+IC 95 % de lambda (control, prior uniforme en log10 lambda): [0.0407, 0.7762]
+IC 95 % de lambda (tratamiento, prior uniforme en log10 lambda): [0.0046, 0.0335]
+
+Mes      posterior control (a, b)         posterior tratamiento (a, b)
+2025-01  (   107.9,    26375.5)   (   2451.7,    552896.1)
+2025-02  (   167.2,    36640.7)   (   2989.6,    602491.8)
+2025-03  (   177.9,    37823.3)   (   3812.1,    668255.2)
+2025-04  (   104.3,    31058.8)   (   3591.7,    726004.5)
+2025-05  (    80.8,    23498.6)   (   3442.3,    730920.2)
+2025-06  (    93.8,    27256.1)   (   3056.3,    693641.5)
+2025-07  (   353.4,    86967.8)   (   3385.5,    651507.7)
+2025-08  (   418.8,   103998.5)   (   2823.7,    644308.8)
+2025-09  (   415.7,   103597.6)   (   2945.0,    624124.8)
+
+== P(q_t > p_t | Datos) ==
+Mes      mes por separado   pasaje de mensajes   (chequeo Monte Carlo)
+2025-01             0.861                0.805   (0.804)
+2025-02             0.775                0.862   (0.862)
+2025-03             0.939                0.995   (0.996)
+2025-04             1.000                1.000   (1.000)
+2025-05             0.985                0.999   (0.999)
+2025-06             0.999                0.993   (0.993)
+2025-07             1.000                1.000   (1.000)
+2025-08             0.909                0.950   (0.949)
+2025-09             0.998                0.999   (0.999)
+Meses con P > 0.95: base 5/9, mensajes 6/9
+
+Efecto q_t - p_t (media posterior, en puntos por mil):
+  0.34  0.40  0.99  1.58  1.26  0.96  1.12  0.35  0.70
+
+Figuras guardadas en /home/javier/Documentos/UNSAM/Licenciatura en Ciencia de Datos/Materias/2026 - Inferencia Bayesiana Causal/TP 2.2/figuras

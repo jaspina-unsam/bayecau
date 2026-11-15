@@ -1,0 +1,51 @@
+There were 16 divergences after tuning. Increase `target_accept` or reparameterize.
+
+Intento 1
+  Prior de M:     [0.1667 0.1667 0.1667 0.1667 0.1667 0.1667]
+  Posterior de M: [0.     0.     0.     0.     0.6926 0.3074]
+  Visitas:        [    0     0     0     0 27706 12294]  (de 40000 muestras)
+  Divergencias: 16   r_hat máximo: 1.024
+There was 1 divergence after tuning. Increase `target_accept` or reparameterize.
+
+Intento 2
+  Prior de M:     [0.25 0.25 0.25 0.25 0.   0.  ]
+  Posterior de M: [0.     0.0492 0.7142 0.0283 0.1178 0.0905]
+  Visitas:        [    0  1969 28568  1132  4710  3621]  (de 40000 muestras)
+  Divergencias: 1   r_hat máximo: 1.739
+There were 95 divergences after tuning. Increase `target_accept` or reparameterize.
+
+Intento 3
+  Prior de M:     [9.994e-01 2.000e-04 0.000e+00 4.000e-04 0.000e+00 0.000e+00]
+  Posterior de M: [0.5812 0.0841 0.1296 0.0996 0.0498 0.0558]
+  Visitas:        [23248  3364  5182  3983  1993  2230]  (de 40000 muestras)
+  Divergencias: 95   r_hat máximo: 1.242
+There was 1 divergence after tuning. Increase `target_accept` or reparameterize.
+
+Intento 4
+  Prior de M:     [9.965e-01 1.400e-03 1.000e-04 2.100e-03 0.000e+00 0.000e+00]
+  Posterior de M: [0.129  0.1218 0.0443 0.0959 0.338  0.271 ]
+  Visitas:        [ 5160  4874  1772  3836 13520 10838]  (de 40000 muestras)
+  Divergencias: 1   r_hat máximo: 1.476
+There were 10 divergences after tuning. Increase `target_accept` or reparameterize.
+
+Intento 5
+  Prior de M:     [9.956e-01 1.500e-03 2.000e-04 2.800e-03 0.000e+00 0.000e+00]
+  Posterior de M: [0.1061 0.1267 0.5328 0.1279 0.0448 0.0617]
+  Visitas:        [ 4244  5069 21311  5116  1791  2469]  (de 40000 muestras)
+  Divergencias: 10   r_hat máximo: 1.290
+
+log evidencia relativa al mejor modelo (nats):
+  Base             -18.16
+  Operadores       -11.47
+  NoHacenTest       -7.94
+  R_individual     -12.09
+  Concentracion      0.00
+  Conc+NoHacen      -0.86
+
+P(Modelo | Datos) con prior uniforme entre modelos:
+  Base           0.0000
+  Operadores     0.0000
+  NoHacenTest    0.0002
+  R_individual   0.0000
+  Concentracion  0.7031
+  Conc+NoHacen   0.2966

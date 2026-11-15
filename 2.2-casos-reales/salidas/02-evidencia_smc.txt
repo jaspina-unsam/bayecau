@@ -1,0 +1,14 @@
+Base           log P(Datos|M) =   -93.07  (corridas: [-93.06 -93.07 -93.07])
+Operadores     log P(Datos|M) =   -86.74  (corridas: [-86.78 -86.7  -86.74])
+NoHacenTest    log P(Datos|M) =   -83.56  (corridas: [-83.55 -83.56 -83.57])
+R_individual   log P(Datos|M) =   -87.46  (corridas: [-87.45 -87.46 -87.47])
+Concentracion  log P(Datos|M) =   -74.92  (corridas: [-74.9  -74.91 -74.94])
+Conc+NoHacen   log P(Datos|M) =   -75.93  (corridas: [-75.91 -75.99 -75.89])
+
+log evidencia relativa al mejor modelo (nats) y P(M | Datos) con prior uniforme:
+  Base             -18.15   0.0000
+  Operadores       -11.82   0.0000
+  NoHacenTest       -8.64   0.0001
+  R_individual     -12.54   0.0000
+  Concentracion      0.00   0.7328
+  Conc+NoHacen      -1.01   0.2671
